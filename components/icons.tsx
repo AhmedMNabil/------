@@ -138,7 +138,7 @@ export const AppIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
 
 export const UserAvatarIcon: React.FC<{ name: string; className?: string }> = ({ name, className }) => (
     <div
-      className={`flex items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand/70 font-bold text-brand-ink ${className}`}
+      className={`flex items-center justify-center rounded-full bg-brand font-bold text-brand-ink ${className}`}
     >
         {(name?.trim()?.charAt(0) || '؟').toUpperCase()}
     </div>
@@ -369,5 +369,32 @@ export const MaximizeIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => 
 export const ListIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
     <svg viewBox="0 0 24 24" {...stroke} {...props}>
         <path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01" />
+    </svg>
+);
+
+export const PlayIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+        <path d="M7 4.5v15l12.5-7.5z" />
+    </svg>
+);
+
+/** Speech bubble for asking about a lesson. */
+export const AskIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+    <svg viewBox="0 0 24 24" {...stroke} {...props}>
+        <path d="M4 5h16v11H11l-5 4v-4H4z" />
+    </svg>
+);
+
+/** The company map. */
+export const MapIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+    <svg viewBox="0 0 24 24" {...stroke} {...props}>
+        <path d="M9 4h6v5H9zM6 9h12v5H6zM3 14h18v6H3zM12 9v5M9 14v6M15 14v6" />
+    </svg>
+);
+
+/** Points towards the end of the line: left in Arabic, right in English. */
+export const ForwardIcon: React.FC<React.SVGProps<SVGSVGElement>> = ({ className = '', ...props }) => (
+    <svg viewBox="0 0 24 24" {...stroke} className={`rtl:-scale-x-100 ${className}`} {...props}>
+        <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
 );

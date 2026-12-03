@@ -11,6 +11,8 @@ export interface Message {
   liked?: boolean;
   disliked?: boolean;
   video_path?: string;
+  /** The backend returned an error instead of an answer. */
+  failed?: boolean;
 }
 
 export interface Chat {
@@ -19,6 +21,8 @@ export interface Chat {
   messages: Message[];
   createdAt: string;
   updatedAt: string;
+  /** Set when the conversation was started from a lesson. */
+  lessonId?: string;
 }
 
 export interface User {
@@ -29,22 +33,14 @@ export interface User {
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type RadiusPreference = 'sm' | 'md' | 'lg' | 'xl';
-export type DensityPreference = 'compact' | 'comfortable' | 'spacious';
 
 export interface AppSettings {
-  sidebarCollapsed: boolean;
   language: 'en' | 'ar';
   fontSize: 'sm' | 'base' | 'lg';
   theme: ThemePreference;
-  /** Hex color for the navigation sidebar. */
-  sidebarColor: string;
-  /** Primary accent used for buttons, links, and focus. */
+  /** Primary accent: watched lessons, links, and focus. */
   accentColor: string;
   /** Empty string = follow light/dark theme canvas. */
   canvasColor: string;
-  /** Empty string = derive from canvas. */
-  bubbleColor: string;
   radius: RadiusPreference;
-  density: DensityPreference;
-  ambient: boolean;
 }

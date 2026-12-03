@@ -47,6 +47,12 @@ export const askQuestion = async (
 
 // Firebase Authentication Functions
 
+const COMMON_AUTH_ERRORS: Record<string, string> = {
+    'auth/invalid-email': 'البريد الإلكتروني مكتوب غلط.',
+    'auth/network-request-failed': 'مفيش اتصال بالإنترنت. جرّب تاني.',
+    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرّب تاني.',
+};
+
 export const login = async (email: string, password: string): Promise<User> => {
     try {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -62,11 +68,13 @@ export const login = async (email: string, password: string): Promise<User> => {
     } catch (error: any) {
         let errorMessage = "Login failed";
         if (error.code === 'auth/invalid-credential') {
-            errorMessage = "Invalid email or password.";
+            errorMessage = "البريد الإلكتروني أو كلمة المرور غلط.";
         } else if (error.code === 'auth/user-not-found') {
-            errorMessage = "User not found.";
+            errorMessage = "مفيش حساب بالبريد ده.";
         } else if (error.code === 'auth/wrong-password') {
-            errorMessage = "Incorrect password.";
+            errorMessage = "كلمة المرور غلط.";
+        } else if (COMMON_AUTH_ERRORS[error.code]) {
+            errorMessage = COMMON_AUTH_ERRORS[error.code];
         } else {
             errorMessage = error.message;
         }
@@ -101,9 +109,11 @@ export const signup = async (name: string, email: string, password: string): Pro
     } catch (error: any) {
         let errorMessage = "Signup failed";
         if (error.code === 'auth/email-already-in-use') {
-            errorMessage = "Email is already in use.";
+            errorMessage = "البريد ده عليه حساب. ادخل حسابك.";
         } else if (error.code === 'auth/weak-password') {
-            errorMessage = "Password should be at least 6 characters.";
+            errorMessage = "كلمة المرور لازم تكون ٦ حروف أو أكتر.";
+        } else if (COMMON_AUTH_ERRORS[error.code]) {
+            errorMessage = COMMON_AUTH_ERRORS[error.code];
         } else {
             errorMessage = error.message;
         }

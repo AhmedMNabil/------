@@ -1,11 +1,11 @@
 {
   "name": "التعليم هو الحل",
   "short_name": "التعليم هو الحل",
-  "description": "مساعد ذكي مبني على محتوى كورس التعليم هو الحل.",
+  "description": "٢٠ درس فيديو تبني بيهم شركتك من الصفر.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0C1211",
-  "theme_color": "#0F766E",
+  "background_color": "#E3F0F5",
+  "theme_color": "#E3F0F5",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
