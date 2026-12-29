@@ -66,7 +66,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ lesson, intent, progress, chats, 
     document.querySelectorAll<HTMLVideoElement>('[data-clip]').forEach((clip) => clip.pause());
 
   const action =
-    'flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[0.94rem] font-semibold transition-colors';
+    'flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[0.94rem] font-semibold transition-colors max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2';
 
   return (
     <main className="flex flex-col gap-7 pb-12 sm:px-4 lg:flex-row lg:items-start lg:px-9">
@@ -90,7 +90,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ lesson, intent, progress, chats, 
               الدرس {toArabicDigits(lesson.index)} من {toArabicDigits(totalLessons)} في قسم {section?.title}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2.5 max-sm:w-full">
             <button
               type="button"
               onClick={() => progress.setWatched(lesson.path, !watched)}

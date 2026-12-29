@@ -46,6 +46,8 @@
       (function () {
         var token = function (name) { return 'rgb(var(--c-' + name + ') / <alpha-value>)'; };
         tailwind.config = {
+          /* Otherwise a tapped button keeps its hover look on a phone. */
+          future: { hoverOnlyWhenSupported: true },
           darkMode: 'class',
           plugins: [
             function (api) {
@@ -88,6 +90,16 @@
                   '0%': { opacity: '0', transform: 'translateY(-4px) scale(0.98)' },
                   '100%': { opacity: '1', transform: 'none' },
                 },
+                /* In Arabic the next lesson comes from the left. */
+                'slide-from-end': {
+                  '0%': { opacity: '0.3', transform: 'translateX(calc(var(--to-end) * 2.5rem))' },
+                  '100%': { opacity: '1', transform: 'none' },
+                },
+                'slide-from-start': {
+                  '0%': { opacity: '0.3', transform: 'translateX(calc(var(--to-end) * -2.5rem))' },
+                  '100%': { opacity: '1', transform: 'none' },
+                },
+                jump: { '0%': { opacity: '0' }, '20%, 60%': { opacity: '1' }, '100%': { opacity: '0' } },
                 breathe: { '0%, 100%': { opacity: '0.35' }, '50%': { opacity: '1' } },
                 build: {
                   '0%': { opacity: '0', transform: 'translateY(-14px)' },
@@ -97,6 +109,11 @@
               animation: {
                 'fade-in': 'fade-in 0.2s ease-out both',
                 'pop-in': 'pop-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both',
+                'slide-from-end': 'slide-from-end 0.26s cubic-bezier(0.23, 1, 0.32, 1)',
+                'slide-from-start': 'slide-from-start 0.26s cubic-bezier(0.23, 1, 0.32, 1)',
+                jump: 'jump 0.65s ease-out both',
+                /* Waits a moment, so short loads never flash a spinner. */
+                late: 'fade-in 0.2s ease-out 0.3s both',
                 breathe: 'breathe 1.4s ease-in-out infinite',
                 build: 'build 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
               },
@@ -196,6 +213,51 @@
          it, unless the screen is too short to spare the room. */
       @media (max-width: 1023px) and (min-height: 640px) {
         .stick-lesson { position: sticky; top: 0; z-index: 20; }
+        .stick-player { position: sticky; top: 0; }
+      }
+
+      html { --to-end: 1; }
+      html[dir='rtl'] { --to-end: -1; }
+
+      /* ---- Phones --------------------------------------------------------- */
+      /* Keep clear of the notch when the phone is on its side. */
+      body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+      .tab-bar { padding-bottom: env(safe-area-inset-bottom); }
+      @media (max-width: 767px) {
+        .app-shell { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+        /* Typing needs the room, and some phones lift the bar onto the keyboard. */
+        body:has(textarea:focus, input[type='text']:focus, input[type='search']:focus) .tab-bar { display: none; }
+      }
+
+      @media (pointer: coarse) {
+        * { -webkit-tap-highlight-color: transparent; }
+        /* iPhones zoom the page into any field with smaller text. */
+        input, textarea { font-size: max(1rem, 16px) !important; }
+        /* No hover on a phone, so the press itself has to answer. */
+        button[type], a[href] {
+          transition: scale 0.14s ease-out, opacity 0.14s ease-out, background-color 0.14s ease-out, color 0.14s ease-out;
+        }
+        button[type]:not(:disabled, [data-no-press]):active, a[href]:active { scale: 0.97; opacity: 0.85; }
+      }
+
+      /* Stands in for fullscreen where the browser will not give it. */
+      .player-expanded { position: fixed; inset: 0; z-index: 60; }
+      @media (orientation: portrait) {
+        /* The phone is upright and the video is not: lay it on its side. */
+        .player-expanded {
+          inset: 0 auto auto 100vw;
+          width: 100vh;
+          width: 100dvh;
+          height: 100vw;
+          transform: rotate(90deg);
+          transform-origin: top left;
+        }
+      }
+      /* Fullscreen controls stay clear of the notch, whichever way the phone is held. */
+      .player-gutter {
+        padding-left: max(1.5rem, env(safe-area-inset-left), env(safe-area-inset-top));
+        padding-right: max(1.5rem, env(safe-area-inset-right), env(safe-area-inset-bottom));
       }
 
       /* ---- Markdown ------------------------------------------------------- */

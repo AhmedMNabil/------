@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   adjacentLessons,
   findSectionFor,
@@ -12,6 +12,9 @@ import type { CourseProgressApi } from '../hooks/useCourseProgress';
 import { AskIcon, ForwardIcon, PlayIcon } from './icons';
 import CompanyMap from './CompanyMap';
 
+/** Shorter than this is a tap that slipped, not a swipe. */
+const SWIPE_PX = 45;
+
 interface MapPageProps {
   progress: CourseProgressApi;
   lesson: Lesson;
@@ -20,11 +23,41 @@ interface MapPageProps {
 }
 
 const MapPage: React.FC<MapPageProps> = ({ progress, lesson, onSelect, onOpen }) => {
-  const { next } = adjacentLessons(lesson.path);
+  const { prev, next } = adjacentLessons(lesson.path);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  /** Which way the last swipe or arrow went, so the picture slides in from there. */
+  const [slide, setSlide] = useState<'prev' | 'next' | null>(null);
   const resume = progress.resumeAt(lesson);
   const watched = progress.watched.has(lesson.path);
   const duration = progress.durationOf(lesson);
   const playLabel = watched ? 'شغّله تاني' : resume ? `كمّل من ${formatClock(resume)}` : 'شغّل الدرس';
+
+  // So a swipe lands on a picture, not on a gap.
+  useEffect(() => {
+    [prev, next].forEach((l) => l && (new Image().src = l.poster));
+  }, [prev, next]);
+
+  const step = (way: 'prev' | 'next') => {
+    const target = way === 'next' ? next : prev;
+    if (!target) return;
+    setSlide(way);
+    onSelect(target);
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const from = touch.current;
+    touch.current = null;
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x;
+    const dy = e.changedTouches[0].clientY - from.y;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    // In Arabic the next lesson waits on the left, so it is pulled in rightwards.
+    const isRtl = document.documentElement.dir === 'rtl';
+    step(dx > 0 === isRtl ? 'next' : 'prev');
+  };
+
+  const arrow =
+    'absolute top-1/2 z-10 -mt-[1.375rem] flex h-11 w-11 items-center justify-center rounded-full bg-[#0B2A33]/55 text-white lg:hidden';
 
   return (
     <main className="flex flex-col gap-x-8 gap-y-6 px-4 pb-10 lg:flex-row lg:items-start lg:px-9">
@@ -33,27 +66,53 @@ const MapPage: React.FC<MapPageProps> = ({ progress, lesson, onSelect, onOpen })
         className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:w-[39%] lg:flex-none"
       >
         <div className="stick-lesson -mx-4 bg-canvas pb-2 sm:mx-0 lg:pb-0">
-          <button
-            type="button"
-            onClick={() => onOpen(lesson, 'play')}
-            aria-label={`${playLabel}: ${lesson.title}`}
-            className="group relative block w-full overflow-hidden bg-elevated sm:rounded-2xl"
+          <div
+            className="relative touch-pan-y touch-pinch-zoom"
+            onTouchStart={(e) => {
+              touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }}
+            onTouchEnd={onTouchEnd}
           >
-            <img
-              src={lesson.poster}
-              alt=""
-              width={1280}
-              height={720}
-              className="block aspect-video w-full object-cover max-lg:max-h-[38vh]"
-            />
-            <span className="absolute bottom-4 end-4 flex h-14 w-14 items-center justify-center rounded-full bg-now text-now-ink transition-transform duration-200 group-hover:scale-105 sm:h-[4.75rem] sm:w-[4.75rem]">
-              <PlayIcon className="h-7 w-7 sm:h-9 sm:w-9" />
-            </span>
-            {/* Runs left to right, like the player's own timeline. */}
-            <span dir="ltr" className="absolute inset-x-0 bottom-0 h-1.5">
-              <span className="block h-full bg-ground" style={{ width: `${progress.fractionOf(lesson) * 100}%` }} />
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => onOpen(lesson, 'play')}
+              aria-label={`${playLabel}: ${lesson.title}`}
+              className="group relative block w-full overflow-hidden bg-elevated sm:rounded-2xl"
+            >
+              <img
+                key={lesson.id}
+                src={lesson.poster}
+                alt=""
+                width={1280}
+                height={720}
+                className={`block aspect-video w-full object-cover max-lg:max-h-[38vh] ${
+                  slide === 'next' ? 'animate-slide-from-end' : slide === 'prev' ? 'animate-slide-from-start' : ''
+                }`}
+              />
+              <span className="absolute inset-0 m-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-now text-now-ink shadow-pop transition-transform duration-200 group-hover:scale-105 sm:h-[4.75rem] sm:w-[4.75rem] lg:inset-auto lg:bottom-4 lg:end-4 lg:m-0 lg:shadow-none">
+                <PlayIcon className="h-9 w-9" />
+              </span>
+              {resume > 0 && !watched && (
+                <span className="absolute bottom-4 start-4 rounded-lg bg-now px-3 py-1.5 text-sm font-bold text-now-ink lg:hidden">
+                  {playLabel}
+                </span>
+              )}
+              {/* Runs left to right, like the player's own timeline. */}
+              <span dir="ltr" className="absolute inset-x-0 bottom-0 h-1.5">
+                <span className="block h-full bg-ground" style={{ width: `${progress.fractionOf(lesson) * 100}%` }} />
+              </span>
+            </button>
+            {prev && (
+              <button type="button" onClick={() => step('prev')} aria-label={`الدرس اللي قبله: ${prev.title}`} className={`${arrow} start-3`}>
+                <ForwardIcon className="h-5 w-5 rotate-180" />
+              </button>
+            )}
+            {next && (
+              <button type="button" onClick={() => step('next')} aria-label={`الدرس الجاي: ${next.title}`} className={`${arrow} end-3`}>
+                <ForwardIcon className="h-5 w-5" />
+              </button>
+            )}
+          </div>
 
           <div className="flex items-center gap-3 px-4 pt-3 sm:px-0 lg:pt-4">
             <div className="min-w-0 flex-1" aria-live="polite">
@@ -130,7 +189,11 @@ const MapPage: React.FC<MapPageProps> = ({ progress, lesson, onSelect, onOpen })
         <CompanyMap
           progress={progress}
           selectedId={lesson.id}
-          onSelect={(l) => (l.id === lesson.id ? onOpen(l, 'play') : onSelect(l))}
+          onSelect={(l) => {
+            setSlide(null);
+            if (l.id === lesson.id) onOpen(l, 'play');
+            else onSelect(l);
+          }}
         />
       </section>
     </main>

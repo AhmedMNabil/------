@@ -86,7 +86,7 @@ const LessonSearch: React.FC<{ onOpen: (lesson: Lesson) => void }> = ({ onOpen }
       </label>
 
       {showList && (
-        <div className="absolute end-0 start-0 top-full z-40 mt-2 animate-pop-in overflow-hidden rounded-xl bg-elevated p-1.5 shadow-pop ring-1 ring-line max-sm:-end-28 max-sm:-start-14">
+        <div className="absolute end-0 start-0 top-full z-40 mt-2 animate-pop-in overflow-hidden rounded-xl bg-elevated p-1.5 shadow-pop ring-1 ring-line max-sm:-end-14 max-sm:-start-12">
           <ul id="lesson-results" role="listbox" aria-label="الدروس">
             {results.map((l, i) => (
               <li
@@ -177,12 +177,12 @@ const Header: React.FC<HeaderProps> = ({
           href={hrefs.questions()}
           aria-current={isOnQuestions ? 'page' : undefined}
           aria-label={isAnswering ? 'أسئلتي، فيه إجابة في الطريق' : 'أسئلتي'}
-          className={`relative flex h-12 min-w-[3rem] flex-none items-center justify-center gap-2.5 rounded-xl font-semibold transition-colors sm:px-4 ${
+          className={`relative flex h-12 flex-none items-center justify-center gap-2.5 rounded-xl px-4 font-semibold transition-colors max-md:hidden ${
             isOnQuestions ? 'bg-ink text-canvas' : 'bg-elevated hover:bg-surface'
           }`}
         >
           <AskIcon className="h-5 w-5" />
-          <span className="hidden sm:block">أسئلتي</span>
+          أسئلتي
           {isAnswering && (
             <span className="absolute -end-1 -top-1 h-3.5 w-3.5 rounded-full bg-canvas p-0.5">
               <span className="block h-full w-full animate-breathe rounded-full bg-brand" />

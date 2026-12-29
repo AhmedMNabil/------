@@ -366,6 +366,25 @@ export const MaximizeIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => 
     </svg>
 );
 
+export const MinimizeIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+    <svg viewBox="0 0 24 24" {...stroke} {...props}>
+        <path d="M4 8h4V4M20 8h-4V4M4 16h4v4M20 16h-4v4" />
+    </svg>
+);
+
+export const PauseIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+    </svg>
+);
+
+/** Clockwise arrow with room for a number inside. Mirror it to go back. */
+export const JumpIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+    <svg viewBox="0 0 24 24" {...stroke} {...props}>
+        <path d="M20 12.5a8 8 0 1 1-2.6-5.9M17.8 2.8v4.1h-4.1" />
+    </svg>
+);
+
 export const ListIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
     <svg viewBox="0 0 24 24" {...stroke} {...props}>
         <path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01" />

@@ -116,6 +116,55 @@ const ConversationHeader: React.FC<{ chat: Chat; chats: ChatsApi }> = ({ chat, c
   );
 };
 
+const ListHeader: React.FC<{ count: number; onClear: () => void }> = ({ count, onClear }) => {
+  const [isConfirming, setIsConfirming] = useState(false);
+
+  return (
+    <>
+      <div className="flex min-h-[2.75rem] items-center justify-between gap-3 pt-2">
+        <h2 className="text-2xl font-extrabold">أسئلتي</h2>
+        {count > 0 && !isConfirming && (
+          <button
+            type="button"
+            onClick={() => setIsConfirming(true)}
+            className="flex h-11 items-center gap-2 rounded-lg px-3 text-[0.95rem] font-semibold text-danger transition-colors hover:bg-surface"
+          >
+            <TrashIcon className="h-5 w-5" />
+            احذف الكل
+          </button>
+        )}
+      </div>
+      {count > 0 && isConfirming && (
+        <div role="alertdialog" aria-label="احذف الكل" className="flex animate-pop-in flex-col gap-3 rounded-xl bg-elevated p-4">
+          <p className="leading-relaxed">
+            تحذف كل أسئلتك ({toArabicDigits(count)}) وإجاباتها؟ مش هينفع ترجّعها.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setIsConfirming(false)}
+              className="h-12 flex-1 rounded-lg bg-room px-4 font-semibold transition-colors hover:bg-surface"
+            >
+              سيبهم
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsConfirming(false);
+                onClear();
+              }}
+              className="h-12 flex-1 rounded-lg bg-ground px-4 font-semibold text-white hover:opacity-90"
+            >
+              احذف الكل
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
 interface QuestionsPageProps {
   chats: ChatsApi;
   chatId: string | null;
@@ -145,7 +194,14 @@ const QuestionsPage: React.FC<QuestionsPageProps> = ({ chats, chatId }) => {
   return (
     <main className="flex flex-col gap-6 px-4 pb-12 lg:flex-row lg:items-start lg:px-9">
       <nav aria-label="أسئلتك" className={`min-w-0 flex-col gap-4 lg:flex lg:w-80 lg:flex-none ${showThread ? 'hidden' : 'flex'}`}>
-        <h2 className="pt-2 text-2xl font-extrabold">أسئلتي</h2>
+        <ListHeader
+          count={saved.length}
+          onClear={() => {
+            chats.clear();
+            setQuery('');
+            navigate(hrefs.questions());
+          }}
+        />
         <a
           href={hrefs.questions('new')}
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-ink px-4 font-bold text-canvas transition-opacity hover:opacity-90"

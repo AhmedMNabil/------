@@ -8,6 +8,7 @@ import Header from './Header';
 import MapPage from './MapPage';
 import QuestionsPage from './QuestionsPage';
 import SettingsModal from './SettingsModal';
+import TabBar from './TabBar';
 import WatchPage from './WatchPage';
 
 const APP_NAME = 'التعليم هو الحل';
@@ -60,7 +61,7 @@ const CourseApp: React.FC<CourseAppProps> = ({ user, settings, onUpdateSettings,
   }, []);
 
   return (
-    <div className="mx-auto min-h-[100dvh] max-w-[1680px]">
+    <div className="app-shell mx-auto min-h-[100dvh] max-w-[1680px]">
       <Header
         user={user}
         settings={settings}
@@ -86,6 +87,12 @@ const CourseApp: React.FC<CourseAppProps> = ({ user, settings, onUpdateSettings,
       ) : (
         <MapPage progress={progress} lesson={selected} onSelect={setSelected} onOpen={openLesson} />
       )}
+
+      <TabBar
+        page={route.page}
+        isAnswering={chats.typingIds.length > 0}
+        onContinue={() => openLesson(progress.currentLesson(), 'play')}
+      />
 
       {isSettingsOpen && (
         <SettingsModal
